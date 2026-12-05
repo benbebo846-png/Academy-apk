@@ -17,19 +17,23 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
       - name: Find and extract ZIP
         shell: bash
         run: |
-          ZIP_FILE=$(find . -maxdepth 3 -type f -iname "*.zip" -print -quit)
+          echo "Repository files:"
+          find . -type f -not -path './.git/*' | head -100
+
+          ZIP_FILE=$(find . -type f -iname "*.zip" -not -path './.git/*' -print -quit)
+
           if [ -z "$ZIP_FILE" ]; then
-            echo "No ZIP file found"
+            echo "No ZIP file found anywhere in repository!"
             exit 1
           fi
-          echo "Found: $ZIP_FILE"
-          mkdir project
+
+          echo "Found ZIP: $ZIP_FILE"
+          mkdir -p project
           unzip -q "$ZIP_FILE" -d project
-          find project -maxdepth 4 -type f | head -100
+
 
       - name: Find Android project
         shell: bash
