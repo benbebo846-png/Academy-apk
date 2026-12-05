@@ -18,9 +18,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Extract ZIP
+      -       - name: Extract ZIP
         run: |
-          unzip -q AcademyLanguagesAndroid_MobileBuild.zip -d project
+          ZIP_FILE=$(find . -maxdepth 3 -type f -iname "*.zip" -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "No ZIP file found!"
+            ls -la
+            exit 1
+          fi
+          echo "Found ZIP: $ZIP_FILE"
+          unzip -q "$ZIP_FILE" -d project
 
       - name: Find Android project
         run: |
