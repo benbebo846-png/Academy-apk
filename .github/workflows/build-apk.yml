@@ -1,0 +1,44 @@
+
+name: Build Academy APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android
+        uses: android-actions/setup-android@v3
+
+      - name: Extract ZIP
+        run: |
+          unzip -q AcademyLanguagesAndroid_MobileBuild.zip -d project
+          find project -type f | head -80
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build APK
+        run: |
+          cd "$(dirname "$(find project -name settings.gradle -o -name settings.gradle.kts | head -1)")"
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Academy-APK
+          path: project/**/*.apk
+          if-no-files-found: error
